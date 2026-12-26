@@ -1,0 +1,26 @@
+# booster-uefi
+
+Warning: this hasn't been tested on a real boot yet, but it will be so soon.
+
+Kernel hooks for Void Linux that build a Unified Kernel Image (UKI) with Booster and ukify each time a kernel is installed.
+
+These hook scripts will help automate and generate a single UKI file to sign in case you would like to enable Secure Boot.
+(These scripts don't sign anything)
+
+## Files
+
+- `kernel-uefi-hook-postinst`: builds the UKI when a kernel is installed
+- `kernel-uefi-hook-postrm`: deletes it when the kernel is removed
+- `booster-uefi-hook.confd`: settings, `KERNEL_CMDLINE` is required
+
+## Credits
+
+Based on the `dracut-uefi` hooks from:
+- [void-packages](https://github.com/void-linux/void-packages). Thank you !
+
+- [booster](https://github.com/anatol/booster) to build the initramfs. Thank you !
+- [ukify](https://github.com/systemd/systemd/tree/main/src/ukify) to build the UKI. Thank you !
+
+## License
+
+BSD 2-Clause. See [LICENSE](LICENSE).

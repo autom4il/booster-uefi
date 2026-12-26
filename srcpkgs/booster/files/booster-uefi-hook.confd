@@ -1,0 +1,29 @@
+# Options for the booster-uefi kernel hook script,
+# installed by the booster-uefi package.
+
+# To set booster-uefi as the initramfs alternative provider:
+# xbps-alternatives -s booster-uefi
+
+# Setting the kernel command-line is required,
+# otherwise no UKI is built.
+# You can set the kernel command line for an unencrypted disk:
+#KERNEL_CMDLINE="root=UUID=<UUID> rw loglevel=4"
+
+# You can find the LUKS UUID with the command:
+# cryptsetup luksUUID /dev/<sdaXY>
+# For the root partition:
+# blkid -s UUID -o value /dev/mapper/<name>
+# For an encrypted LUKS disk:
+# KERNEL_CMDLINE="rd.luks.uuid=<LUKS-UUID> root=UUID=<ROOT-UUID> rw"
+
+# You can set command line options for the booster command:
+#BOOSTER_OPTIONS="--universal"
+
+# Output directory for the EFI bundle,
+# the path has no leading "/", because it's relative to
+# the root of the system.
+#UEFI_BUNDLE_DIR="boot/efi/EFI/void"
+
+# REMEMBER #
+# To apply the changes run:
+# xbps-reconfigure -f linux<version> (e.g. linux6.12)

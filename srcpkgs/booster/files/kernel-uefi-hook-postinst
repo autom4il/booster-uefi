@@ -1,0 +1,46 @@
+#!/bin/sh
+#
+# Kernel post-install hook for booster EFI bundle.
+#
+# Arguments passed to this script: $1 pkgname, $2 version.
+#
+
+set -eu
+
+PKGNAME="$1"
+VERSION="$2"
+
+. "${ROOTDIR}/etc/default/booster-uefi-hook"
+
+if [ -z "${KERNEL_CMDLINE:-}" ]; then
+	echo 'booster-uefi: KERNEL_CMDLINE is not set in /etc/default/booster-uefi-hook, no UKI built.' >&2
+	exit 1
+fi
+
+if [ ! -x usr/bin/booster ]; then
+	exit 0
+fi
+
+if [ ! -x usr/bin/ukify ]; then
+	echo 'booster-uefi: ukify not found, no UKI built.' >&2
+	exit 1
+fi
+
+mkdir -p "${UEFI_BUNDLE_DIR:=boot/efi/EFI/void}"
+
+UKI="${UEFI_BUNDLE_DIR}"/linux-"${VERSION}".efi
+
+umask 0077
+INITRD="$(mktemp)"
+trap 'rm -f "${INITRD}" "${UKI}.new"' EXIT
+
+usr/bin/booster build --force ${BOOSTER_OPTIONS:-} --kernel-version "${VERSION}" \
+	"${INITRD}"
+
+usr/bin/ukify build --linux=boot/vmlinuz-"${VERSION}" \
+	--initrd="${INITRD}" \
+	--cmdline="${KERNEL_CMDLINE}" \
+	--output="${UKI}.new" \
+	--uname="${VERSION}"
+
+mv "${UKI}.new" "${UKI}"
