@@ -22,7 +22,8 @@
 # Output directory for the EFI bundle,
 # the path has no leading "/", because it's relative to
 # the root of the system.
-#UEFI_BUNDLE_DIR="boot/efi/EFI/void"
+# If the ESP is mounted at /boot, use "boot/EFI/Linux".
+#UEFI_BUNDLE_DIR="boot/efi/EFI/Linux"
 
 # REMEMBER #
 # To apply the changes run:

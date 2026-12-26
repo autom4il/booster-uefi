@@ -10,6 +10,6 @@ VERSION="$2"
 
 . "${ROOTDIR}/etc/default/booster-uefi-hook"
 
-: "${UEFI_BUNDLE_DIR:=boot/efi/EFI/void}"
+: "${UEFI_BUNDLE_DIR:=boot/efi/EFI/Linux}"
 
-rm -f "${UEFI_BUNDLE_DIR}/linux-${VERSION}.efi"
+rm -f "${UEFI_BUNDLE_DIR}/void-${VERSION}.efi"

@@ -26,9 +26,9 @@ if [ ! -x usr/bin/ukify ]; then
 	exit 1
 fi
 
-mkdir -p "${UEFI_BUNDLE_DIR:=boot/efi/EFI/void}"
+mkdir -p "${UEFI_BUNDLE_DIR:=boot/efi/EFI/Linux}"
 
-UKI="${UEFI_BUNDLE_DIR}"/linux-"${VERSION}".efi
+UKI="${UEFI_BUNDLE_DIR}"/void-"${VERSION}".efi
 
 umask 0077
 INITRD="$(mktemp)"
