@@ -1,0 +1,71 @@
+# Template file for 'booster'
+pkgname=booster
+version=0.13
+revision=3
+build_style=go
+go_import_path=github.com/anatol/booster
+go_package="${go_import_path}/generator"
+hostmakedepends="git ruby-ronn"
+depends="busybox-static"
+short_desc="Fast and secure initramfs generator"
+maintainer="Orphaned <orphan@voidlinux.org>"
+license="MIT"
+homepage="https://github.com/anatol/booster"
+distfiles="https://github.com/anatol/booster/archive/${version}.tar.gz"
+checksum=5d6c2b56758380441a46e38f7f760eb1ffbe3008498d68676cd67458816ef5fe
+conf_files="/etc/booster.yaml"
+alternatives="
+ initramfs:/etc/kernel.d/post-install/20-initramfs:/usr/libexec/booster/kernel-hook-postinst
+ initramfs:/etc/kernel.d/post-remove/20-initramfs:/usr/libexec/booster/kernel-hook-postrm
+"
+
+# Tests require system tools (lz4, loadkeys) and kernel modules not available in the build environment.
+make_check=no
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64*) subpackages="booster-uefi" ;;
+esac
+
+export GOFLAGS="-buildmode=pie"
+
+post_build() {
+	( cd init && CGO_ENABLED=0 go install -p "${XBPS_MAKEJOBS}" -mod=readonly -v -buildmode=default )
+	ronn docs/manpage.md
+	echo "busybox: true" > booster.yaml
+}
+
+do_install() {
+	local _srcdir="${GOPATH}/bin"
+
+	if [ "$CROSS_BUILD" ]; then
+		_srcdir="${_srcdir}/linux_${GOARCH}"
+	fi
+
+	vbin "${_srcdir}/generator" booster
+	vinstall "${_srcdir}/init" 755 usr/lib/booster
+
+	vman docs/manpage.1 booster.1
+	vconf booster.yaml
+
+	vinstall ${FILESDIR}/kernel-hook-postinst 755 usr/libexec/booster
+	vinstall ${FILESDIR}/kernel-hook-postrm 755 usr/libexec/booster
+
+	vcompletion contrib/completion/bash bash booster
+
+	vlicense LICENSE
+}
+
+booster-uefi_package() {
+	depends="ukify systemd-boot-efistub ${sourcepkg}>=${version}_${revision}"
+	short_desc+=" - UEFI bundle hook"
+	conf_files="/etc/default/booster-uefi-hook"
+	alternatives="
+	 initramfs:/etc/kernel.d/post-install/20-initramfs:/usr/libexec/booster/uefi-hook-postinst
+	 initramfs:/etc/kernel.d/post-remove/20-initramfs:/usr/libexec/booster/uefi-hook-postrm
+	"
+	pkg_install() {
+		vinstall ${FILESDIR}/booster-uefi-hook.confd 644 etc/default booster-uefi-hook
+		vinstall ${FILESDIR}/kernel-uefi-hook-postinst 755 usr/libexec/booster uefi-hook-postinst
+		vinstall ${FILESDIR}/kernel-uefi-hook-postrm 755 usr/libexec/booster uefi-hook-postrm
+	}
+}
