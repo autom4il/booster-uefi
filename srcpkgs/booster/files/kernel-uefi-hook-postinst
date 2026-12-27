@@ -37,7 +37,9 @@ trap 'rm -f "${INITRD}" "${UKI}.new"' EXIT
 usr/bin/booster build --force ${BOOSTER_OPTIONS:-} --kernel-version "${VERSION}" \
 	"${INITRD}"
 
+# UKIFY_OPTIONS comes first: a microcode image must be the first initrd.
 usr/bin/ukify build --linux=boot/vmlinuz-"${VERSION}" \
+	${UKIFY_OPTIONS:-} \
 	--initrd="${INITRD}" \
 	--cmdline="${KERNEL_CMDLINE}" \
 	--output="${UKI}.new" \
