@@ -1,6 +1,7 @@
 # booster-uefi
 
-Warning: this hasn't been tested on a real boot yet, but it will be so soon.
+Status: tested on Void Linux x86_64, on a laptop with an encrypted disk (LUKS2)
+and in a UEFI virtual machine. There is no package yet.
 
 Kernel hooks for Void Linux that build a Unified Kernel Image (UKI) with Booster and ukify each time a kernel is installed.
 

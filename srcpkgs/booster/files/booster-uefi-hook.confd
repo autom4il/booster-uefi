@@ -25,7 +25,7 @@
 # If the ESP is mounted at /boot, use "boot/EFI/Linux".
 #UEFI_BUNDLE_DIR="boot/efi/EFI/Linux"
 
-# # You can set command line options for the ukify command.
+# You can set command line options for the ukify command.
 # For example, to add an early CPU microcode image
 # (it must exist before the UKI is built):
 #UKIFY_OPTIONS="--initrd=boot/intel-ucode.img"
